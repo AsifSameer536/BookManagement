@@ -1,10 +1,12 @@
 package com.Project.BookManagement.entity;
 
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Data;
 
 @Entity
 @Data
+@Builder
 @Table(name = "books")
 public class Book {
 

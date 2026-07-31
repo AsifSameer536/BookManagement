@@ -1,0 +1,55 @@
+package com.Project.BookManagement.service;
+
+import com.Project.BookManagement.dto.AuthRequestDTO;
+import com.Project.BookManagement.dto.UserResponseDTO;
+import com.Project.BookManagement.entity.Role;
+import com.Project.BookManagement.entity.User;
+import com.Project.BookManagement.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.Collections;
+
+@Service
+@RequiredArgsConstructor
+public class UserService implements UserDetailsService {
+
+    public final UserRepository userRepository;
+    public final PasswordEncoder passwordEncoder;
+
+
+    public UserResponseDTO register(AuthRequestDTO dto, Role selectedrole) {
+        if (userRepository.existsByUsername(dto.username(),dto.email())){
+            throw new RuntimeException("Username and Email already exists!");
+        }
+
+        User user = User.builder()
+                .username(dto.username())
+                .password(passwordEncoder.encode(dto.password()))
+                .email(dto.email())
+                .role(selectedrole)
+                .build();
+
+        User savedUser = userRepository.save(user);
+        return new UserResponseDTO("Registered Successfully!",
+                savedUser.getId(),
+                savedUser.getUsername(),
+                savedUser.getEmail(),
+                savedUser.getRole().name());
+    }
+
+
+    public UserDetails loadUserByUsername(String username){
+        User user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("User not found with user:"+ username));
+       return new org.springframework.security.core.userdetails.User(
+               user.getUsername(),
+               user.getPassword(),
+               Collections.singletonList(new SimpleGrantedAuthority(user.getRole().name()))
+       );
+    }
+}
