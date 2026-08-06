@@ -22,9 +22,9 @@ public class UserService implements UserDetailsService {
     public final UserRepository userRepository;
     public final PasswordEncoder passwordEncoder;
 
-
     public UserResponseDTO register(AuthRequestDTO dto, Role selectedrole) {
-        if (userRepository.existsByUsername(dto.username(),dto.email())){
+        // FIXED: Changed to 'existsByUsernameAndEmail' to support both arguments safely
+        if (userRepository.existsByUsernameAndEmail(dto.username(), dto.email())){
             throw new RuntimeException("Username and Email already exists!");
         }
 
@@ -43,13 +43,14 @@ public class UserService implements UserDetailsService {
                 savedUser.getRole().name());
     }
 
-
-    public UserDetails loadUserByUsername(String username){
-        User user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("User not found with user:"+ username));
-       return new org.springframework.security.core.userdetails.User(
-               user.getUsername(),
-               user.getPassword(),
-               Collections.singletonList(new SimpleGrantedAuthority(user.getRole().name()))
-       );
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found with user:" + username));
+        return new org.springframework.security.core.userdetails.User(
+                user.getUsername(),
+                user.getPassword(),
+                Collections.singletonList(new SimpleGrantedAuthority(user.getRole().name()))
+        );
     }
 }
