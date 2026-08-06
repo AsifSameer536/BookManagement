@@ -19,12 +19,12 @@ public class AuthController {
     // Endpoint: POST http://localhost:8080/api/auth/register/user
     @PostMapping("/register/user")
     public ResponseEntity<UserResponseDTO> registerUser(@Valid @RequestBody AuthRequestDTO dto) {
-        return ResponseEntity.ok(userService.register(dto, Role.Role_User));
+        return ResponseEntity.ok(userService.register(dto, Role.User));
     }
 
     // Endpoint: POST http://localhost:8080/api/auth/register/librarian
     @PostMapping("/register/librarian")
     public ResponseEntity<UserResponseDTO> registerLibrarian(@Valid @RequestBody AuthRequestDTO dto) {
-        return ResponseEntity.ok(userService.register(dto, Role.Role_Librarian));
+        return ResponseEntity.ok(userService.register(dto, Role.Librarian));
     }
 }

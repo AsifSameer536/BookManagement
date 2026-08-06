@@ -24,10 +24,10 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/books/**").hasAnyRole("User", "Librarian")
-                        .requestMatchers(HttpMethod.POST, "/api/books/**").hasRole("Librarian")
-                        .requestMatchers(HttpMethod.PUT, "/api/books/**").hasRole("Librarian")
-                        .requestMatchers(HttpMethod.DELETE, "/api/books/**").hasRole("Librarian")
+                        .requestMatchers(HttpMethod.GET, "/api/books/**").hasAnyAuthority("User", "Librarian")
+                        .requestMatchers(HttpMethod.POST, "/api/books/**").hasAuthority("Librarian")
+                        .requestMatchers(HttpMethod.PUT, "/api/books/**").hasAuthority("Librarian")
+                        .requestMatchers(HttpMethod.DELETE, "/api/books/**").hasAuthority("Librarian")
                         .anyRequest().authenticated()
                 )
                 .httpBasic(Customizer.withDefaults());

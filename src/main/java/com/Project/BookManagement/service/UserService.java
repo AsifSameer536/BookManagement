@@ -24,8 +24,11 @@ public class UserService implements UserDetailsService {
 
     public UserResponseDTO register(AuthRequestDTO dto, Role selectedrole) {
         // FIXED: Changed to 'existsByUsernameAndEmail' to support both arguments safely
-        if (userRepository.existsByUsernameAndEmail(dto.username(), dto.email())){
-            throw new RuntimeException("Username and Email already exists!");
+        if (userRepository.existsByUsername(dto.username())){
+            throw new RuntimeException("Username already exists!");
+        }
+        if (userRepository.existsByEmail(dto.email())){
+            throw new RuntimeException("Email already exists!");
         }
 
         User user = User.builder()
