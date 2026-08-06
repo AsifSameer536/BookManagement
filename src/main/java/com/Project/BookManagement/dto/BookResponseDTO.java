@@ -1,9 +1,7 @@
 package com.Project.BookManagement.dto;
 
-import javax.lang.model.element.NestingKind;
-
 public record BookResponseDTO(
-        String title,
+        Long id, String title,
         String author
 ) {
 }
